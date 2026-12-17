@@ -242,6 +242,10 @@ function(mola_configure_library TARGETNAME)
 
   # And generate the -config.cmake file:
   set(ALL_DEPS_LIST ${ARGN}) # used in xxx-config.cmake.in
+  # mola_common only holds the CMake functions to build MOLA modules (no
+  # exported target needs it). Loading it from an installed config would apply
+  # its build settings (output dirs, debug postfix...) to downstream projects.
+  list(REMOVE_ITEM ALL_DEPS_LIST mola_common)
   set(MOLA_MODULE_NAME ${TARGETNAME})
   configure_file(
     "${_MOLACOMMON_MODULE_BASE_DIR}/mola-xxx-config.cmake.in"
@@ -308,7 +312,8 @@ endfunction()
 #	)
 #
 # Defines a MOLA library. `CMAKE_DEPENDENCIES` enumerates those packages
-# that needs to be find_package'd in this library's xxx-config.cmake file.
+# that needs to be find_package'd in this library's xxx-config.cmake file
+# (except mola_common, which is never loaded from there).
 # -----------------------------------------------------------------------------
 function(mola_add_library)
     set(options "")
