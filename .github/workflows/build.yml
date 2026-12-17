@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ros2:
+    name: ROS 2 ${{ matrix.distro }}
+    runs-on: ubuntu-latest
+    container:
+      image: ros:${{ matrix.distro }}-ros-base
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, lyrical, rolling]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        # Pinned revision (v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: src/mola_common
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y python3-colcon-common-extensions
+          rosdep update --rosdistro "${ROS_DISTRO}"
+          rosdep install --from-paths src --ignore-src -y --rosdistro "${ROS_DISTRO}"
+
+      - name: Build
+        run: |
+          source "/opt/ros/${ROS_DISTRO}/setup.bash"
+          colcon build --event-handlers console_direct+
+
+      - name: Smoke test with a sample module
+        run: |
+          source install/setup.bash
+          src/mola_common/tests/run_smoke_test.sh /tmp/smoke
+
+  standalone:
+    name: Standalone (no ROS)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        # Pinned revision (v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Build and install
+        run: |
+          cmake -S . -B build -DCMAKE_INSTALL_PREFIX="${PWD}/install"
+          cmake --install build
+
+      - name: Smoke test with a sample module
+        run: |
+          export CMAKE_PREFIX_PATH="${PWD}/install"
+          tests/run_smoke_test.sh /tmp/smoke
