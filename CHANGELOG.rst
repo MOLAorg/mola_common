@@ -2,8 +2,8 @@
 Changelog for package mola_common
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.7.1 (2026-12-17)
+------------------
 * Installed configs of MOLA modules no longer load mola_common
   (`#2 <https://github.com/MOLAorg/mola_common/issues/2>`_): finding a MOLA
   module, even indirectly, no longer changes the build settings of the
