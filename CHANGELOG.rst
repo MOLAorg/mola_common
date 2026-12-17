@@ -2,6 +2,20 @@
 Changelog for package mola_common
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Installed configs of MOLA modules no longer load mola_common
+  (`#2 <https://github.com/MOLAorg/mola_common/issues/2>`_): finding a MOLA
+  module, even indirectly, no longer changes the build settings of the
+  downstream project (output directories, "-dbg" debug postfix, ccache...).
+  It takes effect once each module is rebuilt.
+* Add CI (`#3 <https://github.com/MOLAorg/mola_common/issues/3>`_): build on
+  every active ROS 2 distro and standalone, plus a smoke test of the CMake
+  functions with a sample module and a downstream project.
+* release.py: read package.xml as XML; escape "<" in release notes.
+* README: remove end-of-life distros.
+* Contributors: Jose Luis Blanco-Claraco
+
 0.7.0 (2026-11-12)
 ------------------
 * Merge pull request `#1 <https://github.com/MOLAorg/mola_common/issues/1>`_ from MOLAorg/feat/no-soversion-option
